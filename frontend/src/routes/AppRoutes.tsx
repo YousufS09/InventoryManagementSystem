@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 import SigninPage from "../pages/SignInPage/SignInPage";
 import SignupPage from "../pages/SignUpPage/SignUpPage";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/ResetPasswordPage/ResetPasswordPage";
 import DashboardPage from "../pages/DashboardPage/DashboardPage";
 import ProductsPage from "../pages/ProductsPage/ProductsPage";
 import CustomersPage from "../pages/CustomersPage/CustomersPage";
@@ -27,6 +29,8 @@ export default function AppRoutes() {
 
       <Route path="/signin" element={<PublicOnly><SigninPage /></PublicOnly>} />
       <Route path="/signup" element={<PublicOnly><SignupPage /></PublicOnly>} />
+      <Route path="/forgot-password" element={<PublicOnly><ForgotPasswordPage /></PublicOnly>} />
+      <Route path="/reset-password/:token" element={<PublicOnly><ResetPasswordPage /></PublicOnly>} />
 
       <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
       <Route path="/customers" element={<ProtectedRoute><CustomersPage /></ProtectedRoute>} />

@@ -1,4 +1,6 @@
 import AppRoutes from "./routes/AppRoutes";
+import { useTheme } from "./context/ThemeContext";
+import { ErrorBoundary } from "./components/atoms/ErrorBoundary/ErrorBoundary";
 
 import {
   ToastContainer,
@@ -7,8 +9,10 @@ import {
 import "react-toastify/dist/ReactToastify.css";
 
 function App() {
+  const { theme } = useTheme();
+
   return (
-    <>
+    <ErrorBoundary>
       <AppRoutes />
 
       <ToastContainer
@@ -19,9 +23,11 @@ function App() {
         closeOnClick
         pauseOnHover
         draggable
-        theme="light"
+        theme={theme}
+        limit={3}
+        stacked
       />
-    </>
+    </ErrorBoundary>
   );
 }
 

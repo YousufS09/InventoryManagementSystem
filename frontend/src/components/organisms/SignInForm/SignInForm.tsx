@@ -58,14 +58,19 @@ const SigninForm: React.FC = () => {
             {...register("email")}
           />
 
-          <InputField
-            label="Password"
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            error={errors.password?.message}
-            {...register("password")}
-          />
+          <div className={styles.passwordRow}>
+            <InputField
+              label="Password"
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              error={errors.password?.message}
+              {...register("password")}
+            />
+            <Link to="/forgot-password" className={styles.forgotLink}>
+              Forgot?
+            </Link>
+          </div>
 
           {serverError && <p className={styles.errorMessage}>{serverError}</p>}
 

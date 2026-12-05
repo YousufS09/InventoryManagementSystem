@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
-const { createUser, authenticateUser, getUserByEmail } = require("../services/authService");
+const crypto = require("crypto");
+const { createUser, authenticateUser, getUserByEmail, getUserById, resetUserPassword, createResetToken, verifyResetTokenExists, deleteResetToken, sendResetEmail } = require("../services/authService");
 const { jwtSecret, jwtExpiresIn, isProduction } = require("../config");
 const { validate, signupSchema, signinSchema } = require("../utils/validation");
 
@@ -74,4 +75,85 @@ function logout(req, res) {
   return res.status(200).json({ message: "Logged out successfully." });
 }
 
-module.exports = { signup, signin, logout, profile };
+async function forgotPassword(req, res) {
+  const { email } = req.body;
+
+  if (!email || typeof email !== "string") {
+    return res.status(400).json({ error: "Email is required." });
+  }
+
+  try {
+    const user = await getUserByEmail(email);
+    if (!user) {
+      // Don't reveal if email exists
+      return res.status(200).json({ message: "If that email exists, we sent a reset link." });
+    }
+
+    const token = crypto.randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await createResetToken(token, user.id, expiresAt);
+
+    // Send email (non-blocking - don't wait)
+    sendResetEmail(email, token).then((sent) => {
+      if (!sent) {
+        console.warn(`Failed to send reset email to ${email}, but token created`);
+      }
+    });
+
+    return res.status(200).json({ message: "If that email exists, we sent a reset link." });
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    return res.status(500).json({ error: "Failed to process password reset." });
+  }
+}
+
+async function verifyResetToken(req, res) {
+  const { token } = req.body;
+
+  if (!token || typeof token !== "string") {
+    return res.status(400).json({ error: "Token is required." });
+  }
+
+  try {
+    const isValid = await verifyResetTokenExists(token);
+    if (!isValid) {
+      return res.status(401).json({ error: "Invalid or expired token." });
+    }
+
+    return res.status(200).json({ message: "Token is valid." });
+  } catch (err) {
+    console.error("Verify reset token error:", err);
+    return res.status(500).json({ error: "Failed to verify token." });
+  }
+}
+
+async function resetPassword(req, res) {
+  const { token, password } = req.body;
+
+  if (!token || !password) {
+    return res.status(400).json({ error: "Token and password are required." });
+  }
+
+  if (password.length < 8) {
+    return res.status(400).json({ error: "Password must be at least 8 characters." });
+  }
+
+  try {
+    const isValid = await verifyResetTokenExists(token);
+    if (!isValid) {
+      return res.status(401).json({ error: "Invalid or expired token." });
+    }
+
+    // Reset password and delete token
+    await resetUserPassword(token, password);
+    await deleteResetToken(token);
+
+    return res.status(200).json({ message: "Password reset successfully." });
+  } catch (err) {
+    console.error("Reset password error:", err);
+    return res.status(500).json({ error: "Failed to reset password." });
+  }
+}
+
+module.exports = { signup, signin, logout, profile, forgotPassword, verifyResetToken, resetPassword };

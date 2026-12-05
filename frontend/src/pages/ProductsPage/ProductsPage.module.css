@@ -12,16 +12,16 @@
 .title {
   font-size: 2rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--color-text-primary);
 }
 
 .subtitle {
-  color: #64748b;
+  color: var(--color-text-secondary);
   margin-top: 8px;
 }
 
 .addButton {
-  background: #2563eb;
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 12px 24px;
@@ -32,7 +32,7 @@
 }
 
 .addButton:hover {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
 }
 
 .voiceHint {
@@ -42,59 +42,53 @@
   align-items: center;
   margin-bottom: 20px;
   padding: 18px 20px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
-  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.15);
 }
 
 .voiceHintTitle {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-primary);
   margin-bottom: 6px;
 }
 
 .voiceHintText {
-  color: #475569;
+  color: var(--color-text-secondary);
   line-height: 1.6;
   max-width: 760px;
 }
 
 .voiceHintButton {
   border: none;
-  background: #0f172a;
+  background: var(--color-primary);
   color: white;
   padding: 12px 18px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: 0.2s ease;
 }
 
 .voiceHintButton:hover {
-  background: #1e293b;
+  background: var(--color-primary-hover);
 }
 
 .tableContainer {
-  background: white;
-  border-radius: 20px;
+  background: var(--color-surface);
+  border-radius: 16px;
   min-height: 500px;
   padding: 24px;
-
-  box-shadow:
-    0 8px 20px
-    rgba(
-      0,
-      0,
-      0,
-      0.05
-    );
-
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   overflow-x: auto;
+  transition: all 0.2s ease;
 }
 
 .emptyMessage {
   text-align: center;
-  color: #94a3b8;
+  color: var(--color-text-secondary);
   margin-top: 150px;
 }
 
@@ -107,22 +101,22 @@
 }
 
 .customerTable thead {
-  background: #f8fafc;
+  background: rgba(37, 99, 235, 0.06);
 }
 
 .customerTable th {
   text-align: left;
   padding: 16px;
-  color: #0f172a;
+  color: var(--color-text-primary);
   font-size: 14px;
   font-weight: 600;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .customerTable td {
   padding: 16px;
-  color: #334155;
-  border-bottom: 1px solid #e2e8f0;
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .customerTable tbody tr {
@@ -130,7 +124,7 @@
 }
 
 .customerTable tbody tr:hover {
-  background: #f8fafc;
+  background: rgba(37, 99, 235, 0.06);
 }
 
 /* PRODUCT ID BADGE */
@@ -139,8 +133,8 @@
   display: inline-block;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #64748b;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--color-primary);
   font-size: 13px;
   font-weight: 600;
   user-select: none;

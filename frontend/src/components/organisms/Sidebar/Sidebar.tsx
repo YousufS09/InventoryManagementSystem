@@ -6,6 +6,7 @@ import {
 
 import styles from "./Sidebar.module.css";
 import { useAuth } from "../../../context/AuthContext";
+import { useTheme } from "../../../context/ThemeContext";
 
 import {
   MdDashboard,
@@ -18,6 +19,7 @@ import {
   MdClose,
 } from "react-icons/md";
 
+import { MdLightMode, MdDarkMode } from "react-icons/md";
 import { HiOutlineCube } from "react-icons/hi";
 
 const Sidebar = () => {
@@ -76,6 +78,7 @@ const Sidebar = () => {
   ];
 
   const { logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const handleLogout = async () => {
     await logout();
@@ -213,6 +216,45 @@ const Sidebar = () => {
             styles.bottomSection
           }
         >
+          <button
+            className={`${styles.themeBtn}
+              ${
+                !collapsed
+                  ? styles.themeBtnExpanded
+                  : ""
+              }`}
+            onClick={toggleTheme}
+            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+          >
+            {theme === "light" ? (
+              <>
+                {!collapsed && (
+                  <span className={styles.themeLabel}>
+                    Dark Mode
+                  </span>
+                )}
+                <MdDarkMode
+                  className={
+                    styles.themeIcon
+                  }
+                />
+              </>
+            ) : (
+              <>
+                {!collapsed && (
+                  <span className={styles.themeLabel}>
+                    Light Mode
+                  </span>
+                )}
+                <MdLightMode
+                  className={
+                    styles.themeIcon
+                  }
+                />
+              </>
+            )}
+          </button>
+
           <button
             className={`${styles.logoutBtn}
               ${

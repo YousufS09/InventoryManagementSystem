@@ -2,12 +2,7 @@
   position: fixed;
   inset: 0;
 
-  background: rgba(
-    0,
-    0,
-    0,
-    0.4
-  );
+  background: rgba(0, 0, 0, 0.5);
 
   display: flex;
 
@@ -16,36 +11,49 @@
   align-items: center;
 
   z-index: 9999;
+
+  backdrop-filter: blur(4px);
 }
 
 .modal {
   width: 420px;
 
-  background: white;
+  background: var(--color-surface);
 
-  padding: 24px;
+  padding: 32px;
 
   border-radius: 20px;
 
-  box-shadow:
-    0 20px 40px rgba(
-      0,
-      0,
-      0,
-      0.15
-    );
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+
+  border: 1px solid var(--color-border);
+
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .modal h2 {
   margin-bottom: 10px;
 
-  color: #111827;
+  color: var(--color-text-primary);
+
+  font-size: 20px;
 }
 
 .modal p {
-  color: #64748b;
+  color: var(--color-text-secondary);
 
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .actions {
@@ -55,25 +63,34 @@
 
   justify-content: flex-end;
 
-  gap: 10px;
+  gap: 12px;
 }
 
 .cancelBtn {
-  border: none;
+  border: 1px solid var(--color-border);
 
-  background: #e5e7eb;
+  background: var(--color-surface);
+
+  color: var(--color-text-primary);
 
   padding: 10px 18px;
 
   border-radius: 10px;
 
   cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.cancelBtn:hover {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.3);
 }
 
 .deleteBtn {
   border: none;
 
-  background: #dc2626;
+  background: var(--color-error);
 
   color: white;
 
@@ -82,8 +99,11 @@
   border-radius: 10px;
 
   cursor: pointer;
+
+  transition: 0.2s ease;
 }
 
 .deleteBtn:hover {
-  background: #b91c1c;
+  background: rgba(239, 68, 68, 0.9);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }

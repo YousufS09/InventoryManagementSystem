@@ -1,11 +1,46 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.required {
+  color: var(--color-error);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .error {
   margin: 0;
-  color: #dc2626;
-  font-size: 0.85rem;
+  color: var(--color-error);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.success {
+  margin: 0;
+  color: var(--color-success);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.helper {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
 }

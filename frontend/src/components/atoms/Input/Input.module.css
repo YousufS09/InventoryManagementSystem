@@ -1,16 +1,50 @@
 .input {
   width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-size: 0.95rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all var(--transition-normal);
+  backdrop-filter: blur(10px);
+}
+
+.input::placeholder {
+  color: rgba(100, 116, 139, 0.6);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), inset 0 2px 4px rgba(37, 99, 235, 0.08);
+  background: var(--color-surface);
+}
+
+.input:disabled {
+  background-color: rgba(37, 99, 235, 0.06);
+  cursor: not-allowed;
+  opacity: 0.65;
+  border-color: rgba(37, 99, 235, 0.1);
+}
+
+.input.error {
+  border-color: var(--color-error);
+  background: rgba(239, 68, 68, 0.03);
+}
+
+.input.error:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15), inset 0 2px 4px rgba(239, 68, 68, 0.08);
+}
+
+.input.success {
+  border-color: var(--color-success);
+  background: rgba(16, 185, 129, 0.03);
+}
+
+.input.success:focus {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), inset 0 2px 4px rgba(16, 185, 129, 0.08);
 }

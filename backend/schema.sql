@@ -51,3 +51,14 @@ CREATE TABLE IF NOT EXISTS products (
   KEY fk_customer (customer_id),
   CONSTRAINT fk_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Password reset tokens (expire after 1 hour)
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token VARCHAR(255) NOT NULL,
+  user_id INT NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (token),
+  KEY idx_expires (expires_at),
+  CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

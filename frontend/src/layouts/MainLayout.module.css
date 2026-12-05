@@ -1,20 +1,22 @@
 .page {
   display: flex;
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--color-background);
+  transition: background-color 0.3s;
 }
 
 .mainContent {
   flex: 1;
   margin-left: 250px;
 
-  padding-top: 10px;      /* reduced from 30px */
+  padding-top: 10px;
   padding-right: 30px;
   padding-bottom: 30px;
   padding-left: 30px;
 
   overflow-x: auto;
   min-height: 100vh;
+  transition: background-color 0.3s;
 }
 
 .topBar {
@@ -31,15 +33,21 @@
 
   width: fit-content;
 
-  background: #ffffff;
+  background: var(--color-surface);
 
   padding: 12px 18px;
 
   border-radius: 50px;
 
-  box-shadow:
-    0 4px 15px
-    rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  border: 1px solid var(--color-border);
+
+  transition: box-shadow 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.profileCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .avatar {
@@ -53,7 +61,7 @@
   justify-content: center;
   flex-shrink: 0;
 
-  background: #2563eb;
+  background: var(--color-primary);
   color: #ffffff;
   font-weight: 600;
   font-size: 18px;
@@ -62,12 +70,12 @@
 .profileName {
   font-size: 18px;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-text-primary);
 }
 
 .online {
   font-size: 14px;
-  color: #10b981;
+  color: var(--color-success);
 }
 
 .collapsedContent {
@@ -76,17 +84,35 @@
 
 /* MOBILE */
 
+@media (max-width: 1024px) {
+  .mainContent {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
 @media (max-width: 768px) {
+  .page {
+    flex-direction: column;
+  }
+
   .mainContent {
     margin-left: 0;
-
-    padding-top: 10px;
+    padding-top: 70px;
     padding-right: 15px;
     padding-bottom: 15px;
     padding-left: 15px;
   }
 
   .topBar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 100;
+    padding: 12px 15px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
     justify-content: flex-end;
   }
 
@@ -107,13 +133,4 @@
   .online {
     font-size: 12px;
   }
-}
-
-@media (max-width: 768px) {
-
-  .mainContent {
-    margin-left: 0;
-    padding: 15px;
-  }
-
 }

@@ -5,6 +5,16 @@
   box-sizing: border-box;
 }
 
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+*::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
 html,
 body,
 #root {
@@ -13,7 +23,14 @@ body,
 
 body {
   font-family: "Inter", sans-serif;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  transition: background-color 0.3s, color 0.3s;
+}
 
+[data-theme="light"] body,
+body {
   background:
     radial-gradient(
       circle at top right,
@@ -26,10 +43,10 @@ body {
       transparent 22%
     ),
     var(--color-background);
+}
 
-  color: var(--color-text-primary);
-
-  line-height: 1.6;
+[data-theme="dark"] body {
+  background: var(--color-background);
 }
 
 #root {

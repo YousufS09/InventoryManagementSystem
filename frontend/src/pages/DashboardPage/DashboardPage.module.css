@@ -20,12 +20,12 @@
 .greeting {
   font-size: 32px;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-text-primary);
   margin-bottom: 6px;
 }
 
 .description {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
@@ -38,21 +38,27 @@
 }
 
 .statCard {
-  background: white;
+  background: var(--color-surface);
   padding: 24px;
-  border-radius: 20px;
+  border-radius: 16px;
   min-height: 140px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border);
+  transition: all 0.2s ease;
+}
+
+.statCard:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
 .statCard p {
-  color: #64748b;
+  color: var(--color-text-secondary);
   margin-bottom: 20px;
 }
 
 .statCard h2 {
   font-size: 42px;
-  color: #111827;
+  color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -66,28 +72,34 @@
 }
 
 .panel {
-  background: white;
+  background: var(--color-surface);
   padding: 24px;
-  border-radius: 20px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border);
   min-width: 0;
+  transition: all 0.2s ease;
+}
+
+.panel:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
 .panelTitle {
   font-size: 18px;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-text-primary);
   margin: 0 0 4px;
 }
 
 .panelSubtitle {
   font-size: 13px;
-  color: #64748b;
+  color: var(--color-text-secondary);
   margin: 0 0 18px;
 }
 
 .empty {
-  color: #64748b;
+  color: var(--color-text-secondary);
   font-size: 14px;
   margin: 0;
 }
@@ -116,13 +128,14 @@
 
 .barRow:hover,
 .barRow:focus-visible {
-  background: #f1f5f9;
+  background: rgba(37, 99, 235, 0.08);
   outline: none;
+  border-radius: 6px;
 }
 
 .barLabel {
   font-size: 14px;
-  color: #334155;
+  color: var(--color-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -135,14 +148,13 @@
 .bar {
   height: 100%;
   min-width: 2px;
-  background: #2563eb;
-  /* Square at the baseline, rounded at the data end. */
+  background: var(--color-primary);
   border-radius: 0 4px 4px 0;
 }
 
 .barValue {
   font-size: 13px;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -164,18 +176,24 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #f8fafc;
+  background: rgba(37, 99, 235, 0.06);
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  transition: all 0.2s ease;
+}
+
+.stockItem:hover {
+  background: rgba(37, 99, 235, 0.1);
 }
 
 .stockName {
   font-size: 14px;
-  color: #111827;
+  color: var(--color-text-primary);
   font-weight: 500;
 }
 
 .stockOwner {
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-secondary);
 }
 
 .badge {
@@ -191,13 +209,15 @@
 
 /* Status colors carry an icon and a text label, never color alone. */
 .badgeWarning {
-  background: #fef3c7;
-  color: #92400e;
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--color-warning);
+  border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .badgeCritical {
-  background: #fee2e2;
-  color: #991b1b;
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--color-error);
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 @media (max-width: 1000px) {
