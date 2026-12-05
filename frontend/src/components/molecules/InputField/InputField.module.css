@@ -4,6 +4,10 @@
   gap: 6px;
 }
 
+.field label {
+  margin-bottom: 0;
+}
+
 .label {
   font-size: 14px;
   font-weight: 600;

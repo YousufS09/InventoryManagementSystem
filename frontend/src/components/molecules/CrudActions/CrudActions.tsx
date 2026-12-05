@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MdOutlineDelete, MdOutlineEdit } from "react-icons/md";
 
 import styles from "./CrudActions.module.css";
 
@@ -14,6 +15,7 @@ type Props = {
   refreshData: () => void;
   onEdit: () => void;
   deleteMessage?: string;
+  itemLabel?: string;
 };
 
 const DEFAULT_DELETE_MESSAGE =
@@ -25,6 +27,7 @@ const CrudActions = ({
   refreshData,
   onEdit,
   deleteMessage = DEFAULT_DELETE_MESSAGE,
+  itemLabel = "record",
 }: Props) => {
   const [
     showDeleteModal,
@@ -48,29 +51,25 @@ const CrudActions = ({
 
   return (
     <>
-      <div
-        className={
-          styles.actions
-        }
-      >
+      <div className={styles.actions}>
         <button
-          className={
-            styles.editBtn
-          }
+          type="button"
+          className={styles.actionBtn}
           onClick={onEdit}
+          aria-label={`Edit ${itemLabel}`}
+          title="Edit"
         >
-          Edit
+          <MdOutlineEdit aria-hidden="true" />
         </button>
 
         <button
-          className={
-            styles.deleteBtn
-          }
-          onClick={() =>
-            setShowDeleteModal(true)
-          }
+          type="button"
+          className={`${styles.actionBtn} ${styles.deleteBtn}`}
+          onClick={() => setShowDeleteModal(true)}
+          aria-label={`Delete ${itemLabel}`}
+          title="Delete"
         >
-          Delete
+          <MdOutlineDelete aria-hidden="true" />
         </button>
       </div>
 
@@ -78,7 +77,7 @@ const CrudActions = ({
         isOpen={
           showDeleteModal
         }
-        title="Delete Record"
+        title={itemLabel === "record" ? "Delete record?" : `Delete ${itemLabel}?`}
         message={deleteMessage}
         onConfirm={
           handleDelete

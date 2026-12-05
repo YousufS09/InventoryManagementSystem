@@ -1,0 +1,80 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.passwordField {
+  position: relative;
+}
+
+.forgotLink {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.forgotLink:hover {
+  text-decoration: underline;
+}
+
+.errorMessage {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+.submit {
+  margin-top: 4px;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.statusIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.statusSuccess {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.statusError {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.statusText {
+  color: var(--color-text-secondary);
+}
+
+.statusText strong {
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}

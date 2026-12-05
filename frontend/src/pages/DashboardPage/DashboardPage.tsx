@@ -106,33 +106,32 @@ const DashboardPage = () => {
   }, []);
 
   const cards = [
-    { label: "Total Customers", value: stats && formatNumber(stats.totalCustomers) },
-    { label: "Total Products", value: stats && formatNumber(stats.totalProducts) },
-    { label: "Total Quantity", value: stats && formatNumber(stats.totalQuantity) },
-    { label: "Inventory Value", value: stats && formatCurrency(stats.totalValue) },
+    { label: "Inventory value", value: stats && formatCurrency(stats.totalValue) },
+    { label: "Units in stock", value: stats && formatNumber(stats.totalQuantity) },
+    { label: "Products", value: stats && formatNumber(stats.totalProducts) },
+    { label: "Customers", value: stats && formatNumber(stats.totalCustomers) },
   ];
 
   return (
     <MainLayout>
       <div className={styles.dashboard}>
-        <div className={styles.header}>
-          <div className={styles.leftHeader}>
-            <h1 className={styles.greeting}>Welcome Back, {user?.username}! 👋</h1>
+        <header className={styles.header}>
+          <h1 className={styles.greeting}>Good to see you, {user?.username}</h1>
+          <p className={error ? styles.errorText : styles.description} role={error ? "alert" : undefined}>
+            {error ?? "Stock and customers at a glance."}
+          </p>
+        </header>
 
-            <p className={styles.description}>
-              {error ?? "Here's what's happening with your business today."}
-            </p>
-          </div>
-        </div>
-
-        <div className={styles.statsGrid}>
+        <dl className={styles.statsGrid} aria-busy={!stats && !error}>
           {cards.map((card) => (
             <div key={card.label} className={styles.statCard}>
-              <p>{card.label}</p>
-              <h2>{card.value ?? (error ? "—" : "…")}</h2>
+              <dt>{card.label}</dt>
+              <dd>
+                {card.value ?? (error ? "—" : <span className={styles.statSkeleton} aria-label="Loading" />)}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
 
         {stats && (
           <div className={styles.panels}>

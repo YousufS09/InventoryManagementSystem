@@ -61,6 +61,56 @@ test("signup validates input and signs the user in", async () => {
   assert.equal((await request("GET", "/api/auth/profile")).status, 401);
 });
 
+test("users can rename themselves and the session follows", async () => {
+  const { request } = await signedInClient(baseUrl, "rename");
+
+  assert.equal((await request("PATCH", "/api/auth/profile", { username: "   " })).status, 400);
+
+  const updated = await request("PATCH", "/api/auth/profile", { username: "  New Name  " });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.user.username, "New Name");
+  assert.ok(updated.data.user.createdAt);
+  assert.equal(updated.data.user.password, undefined);
+
+  const profile = await request("GET", "/api/auth/profile");
+  assert.equal(profile.data.user.username, "New Name");
+
+  assert.equal((await createClient(baseUrl)("PATCH", "/api/auth/profile", { username: "x" })).status, 401);
+});
+
+test("change password checks the current password and the new password rules", async () => {
+  const { request, email } = await signedInClient(baseUrl, "chpw");
+
+  const wrong = await request("POST", "/api/auth/change-password", {
+    currentPassword: "WrongPass1",
+    newPassword: "Brandnew123",
+  });
+  assert.equal(wrong.status, 400);
+  assert.match(wrong.data.error, /incorrect/i);
+
+  const weak = await request("POST", "/api/auth/change-password", {
+    currentPassword: "Passw0rd123",
+    newPassword: "short",
+  });
+  assert.equal(weak.status, 400);
+
+  const same = await request("POST", "/api/auth/change-password", {
+    currentPassword: "Passw0rd123",
+    newPassword: "Passw0rd123",
+  });
+  assert.equal(same.status, 400);
+
+  const ok = await request("POST", "/api/auth/change-password", {
+    currentPassword: "Passw0rd123",
+    newPassword: "Brandnew123",
+  });
+  assert.equal(ok.status, 200);
+
+  const fresh = createClient(baseUrl);
+  assert.equal((await fresh("POST", "/api/auth/signin", { email, password: "Passw0rd123" })).status, 401);
+  assert.equal((await fresh("POST", "/api/auth/signin", { email, password: "Brandnew123" })).status, 200);
+});
+
 test("customer CRUD with partial updates and date handling", async () => {
   const { request } = await signedInClient(baseUrl, "crud");
 

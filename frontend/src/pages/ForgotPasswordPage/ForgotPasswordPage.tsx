@@ -1,89 +1,86 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import styles from "./ForgotPasswordPage.module.css";
-import { apiRequest } from "../../services/api";
+import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { MdOutlineMarkEmailRead } from "react-icons/md";
+
+import styles from "../../styles/authForm.module.css";
+import AuthLayout from "../../layouts/AuthLayout";
+import { apiRequest, getErrorMessage } from "../../services/api";
 import Button from "../../components/atoms/Button/Button";
-import Input from "../../components/atoms/Input/Input";
-import Label from "../../components/atoms/Label/Label";
+import InputField from "../../components/molecules/InputField/InputField";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     if (!email.trim()) {
-      toast.error("Please enter your email address");
+      setError("Enter the email you signed up with.");
       return;
     }
 
+    setError(null);
     setLoading(true);
     try {
       await apiRequest("/api/auth/forgot-password", {
         method: "POST",
-        body: { email },
+        body: { email: email.trim() },
       });
       setSubmitted(true);
-      toast.success("Reset link sent to your email");
     } catch (err) {
-      toast.error("Failed to send reset link. Please try again.");
+      setError(getErrorMessage(err, "Could not send the reset link. Try again."));
     } finally {
       setLoading(false);
     }
   };
 
+  const footer = (
+    <>
+      Remembered it? <Link to="/signin">Back to sign in</Link>
+    </>
+  );
+
   if (submitted) {
     return (
-      <div className={styles.page}>
-        <div className={styles.card}>
-          <div className={styles.header}>
-            <h1 className={styles.title}>Check your email</h1>
-            <p className={styles.subtitle}>We sent a password reset link to your email address.</p>
-          </div>
-          <div className={styles.successContent}>
-            <div className={styles.successIcon}>✓</div>
-            <p className={styles.message}>If {email} is registered with us, you'll receive a password reset link shortly.</p>
-            <p className={styles.hint}>The link will expire in 1 hour.</p>
-            <button className={styles.backLink} onClick={() => navigate("/signin")}>
-              Back to Sign In
-            </button>
-          </div>
+      <AuthLayout title="Check your email" footer={footer}>
+        <div className={styles.status}>
+          <span className={`${styles.statusIcon} ${styles.statusSuccess}`} aria-hidden="true">
+            <MdOutlineMarkEmailRead />
+          </span>
+          <p className={styles.statusText}>
+            If <strong>{email.trim()}</strong> has an account, a password reset link is on its way.
+          </p>
+          <p className={styles.hint}>The link expires in 1 hour. Check your spam folder if it doesn't arrive.</p>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Forgot password?</h1>
-          <p className={styles.subtitle}>Enter your email and we'll send you a link to reset your password.</p>
-        </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div>
-            <Label text="Email address" htmlFor="email" />
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-            />
-          </div>
+    <AuthLayout
+      title="Reset your password"
+      subtitle="Enter your account email and we'll send you a reset link."
+      footer={footer}
+    >
+      <form onSubmit={handleSubmit} className={styles.form} noValidate>
+        <InputField
+          label="Email"
+          id="email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@example.com"
+          autoComplete="email"
+          autoFocus
+          error={error ?? undefined}
+        />
+        <div className={styles.submit}>
           <Button text={loading ? "Sending..." : "Send reset link"} type="submit" disabled={loading} />
-          <p className={styles.switchText}>
-            Remember your password?{" "}
-            <a href="/signin" className={styles.switchLink}>
-              Sign in
-            </a>
-          </p>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </AuthLayout>
   );
 }

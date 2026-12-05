@@ -1,15 +1,10 @@
 .container {
   display: flex;
-
-  gap: 12px;
-
   align-items: flex-end;
-
-  padding: 20px;
-
-  background: white;
-
-  border-top: 1px solid #e5e7eb;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .inputGroup {
@@ -19,21 +14,27 @@
 }
 
 .input {
-  min-height: 70px;
-
+  min-height: 64px;
   max-height: 150px;
-
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
   resize: none;
-
-  border: 1px solid #d1d5db;
-
-  border-radius: 16px;
-
-  padding: 14px;
-
-  font-size: 15px;
-
   outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
 .hintRow {
@@ -44,52 +45,47 @@
 .transcript {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   align-items: center;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
 }
 
 .transcriptLabel {
   font-size: 12px;
-  font-weight: 700;
-  color: #1d4ed8;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--color-primary);
 }
 
 .transcriptText {
-  color: #0f172a;
+  color: var(--color-text-primary);
   line-height: 1.5;
 }
 
 .error,
 .warning {
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .warning {
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  color: #9a3412;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  background: var(--color-error-soft);
+  color: var(--color-error);
 }
 
 .voiceRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
+  gap: 8px;
 }
 
 .voiceToggle,
@@ -97,76 +93,67 @@
 .resetButton {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  border: none;
-  border-radius: 999px;
-  padding: 11px 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
-.voiceToggle {
-  background: #e5e7eb;
-  color: #0f172a;
+.voiceToggle:hover,
+.micButton:hover:not(:disabled),
+.resetButton:hover:not(:disabled) {
+  background: var(--color-surface-hover);
 }
 
-.voiceToggleOn {
-  background: #22c55e;
-  color: white;
+.voiceToggleOn,
+.voiceToggleOn:hover {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
-.micButton {
-  background: #0f172a;
-  color: white;
-}
-
-.micButtonActive {
-  background: #1d4ed8;
+.micButtonActive,
+.micButtonActive:hover:not(:disabled) {
+  border-color: var(--color-error);
+  background: var(--color-error-soft);
+  color: var(--color-error);
 }
 
 .micButton:disabled,
 .resetButton:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-  transform: none;
-}
-
-.resetButton {
-  background: #f3f4f6;
-  color: #334155;
 }
 
 .sendBtn {
-  background: #2563eb;
-
-  color: white;
-
+  height: 40px;
+  padding: 0 18px;
   border: none;
-
-  padding: 12px 24px;
-
-  border-radius: 12px;
-
-  cursor: pointer;
-
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-fast);
 }
 
 .sendBtn:hover {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
 }
 
 @media (max-width: 768px) {
   .container {
     flex-direction: column;
-
     align-items: stretch;
-  }
-
-  .inputGroup {
-    width: 100%;
   }
 
   .sendBtn {
@@ -174,18 +161,6 @@
   }
 
   .input {
-    min-height: 60px;
-  }
-
-  .voiceRow {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .voiceToggle,
-  .micButton,
-  .resetButton {
-    width: 100%;
-    justify-content: center;
+    min-height: 56px;
   }
 }

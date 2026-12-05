@@ -1,136 +1,98 @@
 .page {
-  display: flex;
   min-height: 100vh;
   background: var(--color-background);
-  transition: background-color 0.3s;
 }
 
-.mainContent {
-  flex: 1;
-  margin-left: 250px;
-
-  padding-top: 10px;
-  padding-right: 30px;
-  padding-bottom: 30px;
-  padding-left: 30px;
-
-  overflow-x: auto;
+.main {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  transition: background-color 0.3s;
+  margin-left: var(--sidebar-width);
+  transition: margin-left var(--transition-normal);
+}
+
+.collapsed .main {
+  margin-left: var(--sidebar-collapsed-width);
 }
 
 .topBar {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  margin-bottom: 20px;
-}
+  position: sticky;
+  top: 0;
+  z-index: 100;
 
-.profileCard {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 16px;
 
-  width: fit-content;
+  height: var(--topbar-height);
+  padding: 0 32px;
 
-  background: var(--color-surface);
-
-  padding: 12px 18px;
-
-  border-radius: 50px;
-
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-  border: 1px solid var(--color-border);
-
-  transition: box-shadow 0.2s, border-color 0.2s, background-color 0.2s;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(8px);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.profileCard:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.avatar {
-  width: 50px;
-  height: 50px;
-
-  border-radius: 50%;
-
+.topLeft {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.menuBtn {
+  display: none;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 
-  background: var(--color-primary);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 18px;
-}
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-md);
 
-.profileName {
-  font-size: 18px;
-  font-weight: 600;
+  background: transparent;
   color: var(--color-text-primary);
+  font-size: 22px;
 }
 
-.online {
-  font-size: 14px;
-  color: var(--color-success);
+.menuBtn:hover {
+  background: var(--color-surface-hover);
 }
 
-.collapsedContent {
-  margin-left: 80px;
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  min-width: 0;
 }
-
-/* MOBILE */
 
 @media (max-width: 1024px) {
-  .mainContent {
-    padding-right: 20px;
-    padding-left: 20px;
+  .topBar {
+    padding: 0 20px;
+  }
+
+  .content {
+    padding: 24px 20px 40px;
   }
 }
 
 @media (max-width: 768px) {
-  .page {
-    flex-direction: column;
-  }
-
-  .mainContent {
+  .main,
+  .collapsed .main {
     margin-left: 0;
-    padding-top: 70px;
-    padding-right: 15px;
-    padding-bottom: 15px;
-    padding-left: 15px;
   }
 
   .topBar {
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: 100;
-    padding: 12px 15px;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-    justify-content: flex-end;
+    padding: 0 12px;
   }
 
-  .profileCard {
-    padding: 10px 14px;
+  .menuBtn {
+    display: inline-flex;
   }
 
-  .avatar {
-    width: 42px;
-    height: 42px;
-    font-size: 15px;
-  }
-
-  .profileName {
-    font-size: 15px;
-  }
-
-  .online {
-    font-size: 12px;
+  .content {
+    padding: 20px 16px 32px;
   }
 }

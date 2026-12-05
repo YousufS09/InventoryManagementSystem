@@ -1,8 +1,9 @@
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const { createUser, authenticateUser, getUserByEmail, getUserById, resetUserPassword, createResetToken, verifyResetTokenExists, deleteResetToken, sendResetEmail } = require("../services/authService");
+const bcrypt = require("bcryptjs");
+const { createUser, authenticateUser, getUserByEmail, getUserById, updateUsername, updatePassword, resetUserPassword, createResetToken, verifyResetTokenExists, deleteResetToken, sendResetEmail } = require("../services/authService");
 const { jwtSecret, jwtExpiresIn, isProduction } = require("../config");
-const { validate, signupSchema, signinSchema } = require("../utils/validation");
+const { validate, signupSchema, signinSchema, updateProfileSchema, changePasswordSchema } = require("../utils/validation");
 
 function getCookieOptions() {
   return {
@@ -64,9 +65,68 @@ async function signin(req, res) {
   }
 }
 
-function profile(req, res) {
-  const { id, username, email } = req.user;
-  return res.status(200).json({ user: { id, username, email } });
+function toPublicUser(user) {
+  return { id: user.id, username: user.username, email: user.email, createdAt: user.createdAt };
+}
+
+async function profile(req, res) {
+  try {
+    const user = await getUserById(req.user.id);
+    if (!user) {
+      return res.status(401).json({ error: "Account no longer exists." });
+    }
+    return res.status(200).json({ user: toPublicUser(user) });
+  } catch (err) {
+    console.error("Profile error:", err);
+    return res.status(500).json({ error: "Failed to load profile." });
+  }
+}
+
+async function updateProfile(req, res) {
+  const { data, error } = validate(updateProfileSchema, req.body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  try {
+    await updateUsername(req.user.id, data.username);
+    const user = await getUserById(req.user.id);
+    if (!user) {
+      return res.status(401).json({ error: "Account no longer exists." });
+    }
+
+    // The JWT carries the username, so reissue it to keep the session in sync.
+    res.cookie("token", createToken(user), getCookieOptions());
+    return res.status(200).json({ user: toPublicUser(user) });
+  } catch (err) {
+    console.error("Update profile error:", err);
+    return res.status(500).json({ error: "Failed to update profile." });
+  }
+}
+
+async function changePassword(req, res) {
+  const { data, error } = validate(changePasswordSchema, req.body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  try {
+    const user = await getUserById(req.user.id);
+    if (!user) {
+      return res.status(401).json({ error: "Account no longer exists." });
+    }
+
+    const isMatch = await bcrypt.compare(data.currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ error: "Current password is incorrect." });
+    }
+
+    await updatePassword(user.id, data.newPassword);
+    return res.status(200).json({ message: "Password changed successfully." });
+  } catch (err) {
+    console.error("Change password error:", err);
+    return res.status(500).json({ error: "Failed to change password." });
+  }
 }
 
 function logout(req, res) {
@@ -156,4 +216,4 @@ async function resetPassword(req, res) {
   }
 }
 
-module.exports = { signup, signin, logout, profile, forgotPassword, verifyResetToken, resetPassword };
+module.exports = { signup, signin, logout, profile, updateProfile, changePassword, forgotPassword, verifyResetToken, resetPassword };

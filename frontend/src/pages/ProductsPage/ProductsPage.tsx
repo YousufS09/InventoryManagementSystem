@@ -1,7 +1,8 @@
 ﻿import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { MdAdd, MdOutlineKeyboardVoice } from "react-icons/md";
 
-import styles from "./ProductsPage.module.css";
+import styles from "../../styles/listPage.module.css";
 import CrudActions from "../../components/molecules/CrudActions/CrudActions";
 import {
   Pagination,
@@ -11,15 +12,17 @@ import {
 import ProductModal, { type Product } from "../../components/organisms/ProductModal/ProductModal";
 import MainLayout from "../../layouts/MainLayout";
 import { usePagedList } from "../../hooks/usePagedList";
-import { formatCurrency } from "../../utils/format";
+import { formatCurrency, formatNumber } from "../../utils/format";
 
-const COLUMNS: { key: string; label: string }[] = [
-  { key: "id", label: "Product ID" },
-  { key: "product_name", label: "Product Name" },
-  { key: "product_price", label: "Price" },
-  { key: "product_quantity", label: "Quantity" },
-  { key: "customer_id", label: "Customer ID" },
-  { key: "customer_name", label: "Customer Name" },
+// Matches LOW_STOCK_THRESHOLD in backend/services/dashboardService.js.
+const LOW_STOCK_THRESHOLD = 5;
+
+const COLUMNS: { key: string; label: string; align?: "right" }[] = [
+  { key: "id", label: "ID" },
+  { key: "product_name", label: "Product" },
+  { key: "customer_name", label: "Customer" },
+  { key: "product_price", label: "Price", align: "right" },
+  { key: "product_quantity", label: "In stock", align: "right" },
 ];
 
 const ProductsPage = () => {
@@ -33,101 +36,102 @@ const ProductsPage = () => {
       return <p className={styles.emptyMessage}>Loading products...</p>;
     }
     if (list.error) {
-      return <p className={styles.emptyMessage}>{list.error}</p>;
+      return <p className={styles.errorMessage}>{list.error}</p>;
     }
     if (list.items.length === 0) {
       return (
         <p className={styles.emptyMessage}>
-          {list.activeSearch ? `No products match "${list.activeSearch}".` : "No products found yet."}
+          {list.activeSearch
+            ? `No products match "${list.activeSearch}".`
+            : "No products yet. Add one to start tracking stock."}
         </p>
       );
     }
 
     return (
-      <table className={styles.customerTable}>
-        <thead>
-          <tr>
-            {COLUMNS.map((column) => (
-              <SortableHeader
-                key={column.key}
-                column={column.key}
-                sort={list.sort}
-                order={list.order}
-                onSort={list.toggleSort}
-              >
-                {column.label}
-              </SortableHeader>
-            ))}
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {list.items.map((product) => (
-            <tr key={product.id}>
-              <td>
-                <span className={styles.productId}>
-                  {`PRD${product.id.toString().padStart(4, "0")}`}
-                </span>
-              </td>
-
-              <td>{product.product_name}</td>
-              <td>{formatCurrency(product.product_price)}</td>
-              <td>{product.product_quantity}</td>
-              <td>{product.customer_id}</td>
-              <td>{product.customer_name}</td>
-              <td>
-                <CrudActions
-                  id={product.id}
-                  endpoint="products"
-                  refreshData={list.reload}
-                  onEdit={() => {
-                    setSelectedProduct(product);
-                    setShowModal(true);
-                  }}
-                />
-              </td>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              {COLUMNS.map((column) => (
+                <SortableHeader
+                  key={column.key}
+                  column={column.key}
+                  sort={list.sort}
+                  order={list.order}
+                  onSort={list.toggleSort}
+                  align={column.align}
+                >
+                  {column.label}
+                </SortableHeader>
+              ))}
+              <th className={styles.actionsCell}>
+                <span className="visually-hidden">Actions</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {list.items.map((product) => (
+              <tr key={product.id}>
+                <td className={styles.idCell}>{`PRD${product.id.toString().padStart(4, "0")}`}</td>
+                <td className={styles.primaryCell}>{product.product_name}</td>
+                <td className={styles.mutedCell}>{product.customer_name}</td>
+                <td className={styles.numeric}>{formatCurrency(product.product_price)}</td>
+                <td className={styles.numeric}>
+                  <span className={product.product_quantity <= LOW_STOCK_THRESHOLD ? styles.lowQty : undefined}>
+                    {formatNumber(product.product_quantity)}
+                  </span>
+                </td>
+                <td className={styles.actionsCell}>
+                  <CrudActions
+                    id={product.id}
+                    endpoint="products"
+                    itemLabel={product.product_name}
+                    refreshData={list.reload}
+                    onEdit={() => {
+                      setSelectedProduct(product);
+                      setShowModal(true);
+                    }}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   };
 
   return (
     <MainLayout>
       <div className={styles.container}>
-        <div className={styles.header}>
+        <header className={styles.header}>
           <div>
             <h1 className={styles.title}>Products</h1>
-            <p className={styles.subtitle}>Manage product information</p>
+            <p className={styles.subtitle}>Prices, stock levels and who each product belongs to.</p>
           </div>
 
           <button
+            type="button"
             className={styles.addButton}
             onClick={() => {
               setSelectedProduct(null);
               setShowModal(true);
             }}
           >
-            + Add Product
+            <MdAdd aria-hidden="true" />
+            Add product
           </button>
-        </div>
+        </header>
 
         <div className={styles.voiceHint}>
-          <div>
-            <div className={styles.voiceHintTitle}>Voice control available</div>
-            <p className={styles.voiceHintText}>
-              Open the AI Assistant and say things like "Create product Laptop price 50000 quantity 5 for Raj" or "Move product Laptop to customer Ravi" to manage inventory hands-free.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className={styles.voiceHintButton}
-            onClick={() => navigate("/assistant")}
-          >
-            Open Voice Assistant
+          <MdOutlineKeyboardVoice className={styles.voiceHintIcon} aria-hidden="true" />
+          <p className={styles.voiceHintText}>
+            <strong>Manage products by voice.</strong> Try "Create product Laptop price 50000 quantity 5 for Raj".
+          </p>
+          <button type="button" className={styles.voiceHintButton} onClick={() => navigate("/assistant")}>
+            Open assistant
           </button>
         </div>
 
@@ -135,12 +139,12 @@ const ProductsPage = () => {
           <TableToolbar
             search={list.search}
             onSearchChange={list.setSearch}
-            placeholder="Search product or customer name"
+            placeholder="Search product or customer"
             pageSize={list.pageSize}
             onPageSizeChange={list.setPageSize}
           />
           {renderBody()}
-          {!list.loading && !list.error && (
+          {!list.loading && !list.error && list.items.length > 0 && (
             <Pagination
               page={list.page}
               pageSize={list.pageSize}

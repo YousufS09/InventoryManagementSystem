@@ -52,14 +52,18 @@ type SortableHeaderProps = {
   order: SortOrder;
   onSort: (column: string) => void;
   children: ReactNode;
+  align?: "left" | "right";
 };
 
-export const SortableHeader = ({ column, sort, order, onSort, children }: SortableHeaderProps) => {
+export const SortableHeader = ({ column, sort, order, onSort, children, align = "left" }: SortableHeaderProps) => {
   const active = column === sort;
   const Icon = !active ? MdUnfoldMore : order === "asc" ? MdArrowUpward : MdArrowDownward;
 
   return (
-    <th aria-sort={active ? (order === "asc" ? "ascending" : "descending") : "none"}>
+    <th
+      aria-sort={active ? (order === "asc" ? "ascending" : "descending") : "none"}
+      className={align === "right" ? styles.alignRight : undefined}
+    >
       <button type="button" className={styles.sortButton} onClick={() => onSort(column)}>
         {children}
         <Icon aria-hidden="true" className={active ? styles.sortIconActive : styles.sortIcon} />

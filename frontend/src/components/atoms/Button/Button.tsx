@@ -6,6 +6,8 @@ type ButtonProps = {
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  variant?: "primary" | "secondary";
+  fullWidth?: boolean;
 };
 
 const Button: React.FC<ButtonProps> = ({
@@ -13,13 +15,15 @@ const Button: React.FC<ButtonProps> = ({
   onClick,
   disabled = false,
   type = "button",
+  variant = "primary",
+  fullWidth = true,
 }) => {
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`${styles.button} ${disabled ? styles.disabled : ""}`}
+      className={`${styles.button} ${styles[variant]} ${fullWidth ? styles.fullWidth : ""}`}
     >
       {text}
     </button>

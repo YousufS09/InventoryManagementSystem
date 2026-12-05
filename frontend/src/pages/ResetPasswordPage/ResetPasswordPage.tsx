@@ -1,12 +1,22 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import type { FormEvent } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import styles from "./ResetPasswordPage.module.css";
-import { apiRequest } from "../../services/api";
+import { MdLinkOff } from "react-icons/md";
+
+import styles from "../../styles/authForm.module.css";
+import AuthLayout from "../../layouts/AuthLayout";
+import { apiRequest, getErrorMessage } from "../../services/api";
 import Button from "../../components/atoms/Button/Button";
-import Input from "../../components/atoms/Input/Input";
-import Label from "../../components/atoms/Label/Label";
+import InputField from "../../components/molecules/InputField/InputField";
 import { Loading } from "../../components/atoms/Loading/Loading";
+
+const passwordProblem = (password: string) => {
+  if (password.length < 8) return "Use at least 8 characters.";
+  if (!/[A-Za-z]/.test(password)) return "Include at least one letter.";
+  if (!/[0-9]/.test(password)) return "Include at least one number.";
+  return null;
+};
 
 export default function ResetPasswordPage() {
   const { token } = useParams<{ token: string }>();
@@ -15,125 +25,102 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(true);
   const [invalid, setInvalid] = useState(false);
+  const [errors, setErrors] = useState<{ password?: string; confirmPassword?: string; server?: string }>({});
   const navigate = useNavigate();
 
   useEffect(() => {
-    const verifyToken = async () => {
-      try {
-        await apiRequest("/api/auth/verify-reset-token", {
-          method: "POST",
-          body: { token },
-        });
-        setVerifying(false);
-      } catch {
-        setInvalid(true);
-        setVerifying(false);
-      }
-    };
-
-    verifyToken();
+    apiRequest("/api/auth/verify-reset-token", { method: "POST", body: { token } })
+      .catch(() => setInvalid(true))
+      .finally(() => setVerifying(false));
   }, [token]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
 
-    if (!password || !confirmPassword) {
-      toast.error("Please fill in all fields");
-      return;
-    }
-
-    if (password.length < 8) {
-      toast.error("Password must be at least 8 characters");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      toast.error("Passwords do not match");
-      return;
-    }
+    const nextErrors: typeof errors = {};
+    const problem = passwordProblem(password);
+    if (problem) nextErrors.password = problem;
+    if (password !== confirmPassword) nextErrors.confirmPassword = "Passwords don't match.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
     setLoading(true);
     try {
-      await apiRequest("/api/auth/reset-password", {
-        method: "POST",
-        body: { token, password },
-      });
-      toast.success("Password reset successfully");
-      navigate("/signin");
+      await apiRequest("/api/auth/reset-password", { method: "POST", body: { token, password } });
+      toast.success("Password reset. Sign in with your new password.");
+      navigate("/signin", { replace: true });
     } catch (err) {
-      toast.error("Failed to reset password. Please try again.");
+      setErrors({ server: getErrorMessage(err, "Could not reset your password. Try again.") });
     } finally {
       setLoading(false);
     }
   };
 
+  const footer = (
+    <>
+      Remembered it? <Link to="/signin">Back to sign in</Link>
+    </>
+  );
+
   if (verifying) {
     return (
-      <div className={styles.page}>
-        <Loading fullScreen={false} />
-      </div>
+      <AuthLayout title="Checking your link">
+        <div className={styles.loading}>
+          <Loading fullScreen={false} />
+        </div>
+      </AuthLayout>
     );
   }
 
   if (invalid) {
     return (
-      <div className={styles.page}>
-        <div className={styles.card}>
-          <div className={styles.header}>
-            <h1 className={styles.title}>Link expired</h1>
-            <p className={styles.subtitle}>This password reset link has expired or is invalid.</p>
-          </div>
-          <div className={styles.errorContent}>
-            <div className={styles.errorIcon}>!</div>
-            <p className={styles.message}>Please request a new password reset link.</p>
-            <button className={styles.actionLink} onClick={() => navigate("/forgot-password")}>
-              Request new link
-            </button>
-          </div>
+      <AuthLayout title="This link has expired" footer={footer}>
+        <div className={styles.status}>
+          <span className={`${styles.statusIcon} ${styles.statusError}`} aria-hidden="true">
+            <MdLinkOff />
+          </span>
+          <p className={styles.statusText}>
+            Reset links work once and expire after 1 hour. Request a new one to continue.
+          </p>
+          <Button text="Request a new link" onClick={() => navigate("/forgot-password")} />
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Reset password</h1>
-          <p className={styles.subtitle}>Enter your new password below.</p>
-        </div>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div>
-            <Label text="New password" htmlFor="password" />
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
-              required
-            />
-          </div>
-          <div>
-            <Label text="Confirm password" htmlFor="confirmPassword" />
-            <Input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm your password"
-              required
-            />
-          </div>
-          <Button text={loading ? "Resetting..." : "Reset password"} type="submit" disabled={loading} />
-          <p className={styles.switchText}>
-            Remember your password?{" "}
-            <a href="/signin" className={styles.switchLink}>
-              Sign in
-            </a>
+    <AuthLayout title="Choose a new password" subtitle="Use at least 8 characters with a letter and a number." footer={footer}>
+      <form onSubmit={handleSubmit} className={styles.form} noValidate>
+        <InputField
+          label="New password"
+          id="password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="new-password"
+          autoFocus
+          error={errors.password}
+        />
+        <InputField
+          label="Confirm new password"
+          id="confirmPassword"
+          type="password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          autoComplete="new-password"
+          error={errors.confirmPassword}
+        />
+
+        {errors.server && (
+          <p className={styles.errorMessage} role="alert">
+            {errors.server}
           </p>
-        </form>
-      </div>
-    </div>
+        )}
+
+        <div className={styles.submit}>
+          <Button text={loading ? "Saving..." : "Save new password"} type="submit" disabled={loading} />
+        </div>
+      </form>
+    </AuthLayout>
   );
 }

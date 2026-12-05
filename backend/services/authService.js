@@ -53,6 +53,17 @@ async function getUserById(id) {
   return rows.length > 0 ? rows[0] : null;
 }
 
+async function updateUsername(id, username) {
+  const pool = getPool();
+  await pool.query("UPDATE `user` SET username = ? WHERE id = ?", [username, id]);
+}
+
+async function updatePassword(id, newPassword) {
+  const pool = getPool();
+  const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await pool.query("UPDATE `user` SET password = ? WHERE id = ?", [hashedPassword, id]);
+}
+
 async function createResetToken(token, userId, expiresAt) {
   const pool = getPool();
   await pool.query(
@@ -129,6 +140,8 @@ module.exports = {
   createUser,
   authenticateUser,
   getUserById,
+  updateUsername,
+  updatePassword,
   createResetToken,
   verifyResetTokenExists,
   deleteResetToken,

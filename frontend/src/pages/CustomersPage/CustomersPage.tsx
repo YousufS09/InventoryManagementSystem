@@ -1,6 +1,8 @@
 ﻿import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import styles from "./CustomersPage.module.css";
+import { MdAdd, MdOutlineKeyboardVoice } from "react-icons/md";
+
+import styles from "../../styles/listPage.module.css";
 import CustomerModal, { type Customer } from "../../components/organisms/CustomerModal/CustomerModal";
 import CrudActions from "../../components/molecules/CrudActions/CrudActions";
 import {
@@ -14,10 +16,10 @@ import { usePagedList } from "../../hooks/usePagedList";
 const COLUMNS: { key: string; label: string }[] = [
   { key: "id", label: "ID" },
   { key: "customer_name", label: "Name" },
-  { key: "dob", label: "DOB" },
   { key: "email", label: "Email" },
   { key: "phone", label: "Phone" },
   { key: "location", label: "Location" },
+  { key: "dob", label: "Date of birth" },
 ];
 
 const CustomersPage = () => {
@@ -31,97 +33,99 @@ const CustomersPage = () => {
       return <p className={styles.emptyMessage}>Loading customers...</p>;
     }
     if (list.error) {
-      return <p className={styles.emptyMessage}>{list.error}</p>;
+      return <p className={styles.errorMessage}>{list.error}</p>;
     }
     if (list.items.length === 0) {
       return (
         <p className={styles.emptyMessage}>
-          {list.activeSearch ? `No customers match "${list.activeSearch}".` : "No customers found yet."}
+          {list.activeSearch
+            ? `No customers match "${list.activeSearch}".`
+            : "No customers yet. Add one before adding their products."}
         </p>
       );
     }
 
     return (
-      <table className={styles.customersTable}>
-        <thead>
-          <tr>
-            {COLUMNS.map((column) => (
-              <SortableHeader
-                key={column.key}
-                column={column.key}
-                sort={list.sort}
-                order={list.order}
-                onSort={list.toggleSort}
-              >
-                {column.label}
-              </SortableHeader>
-            ))}
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {list.items.map((customer) => (
-            <tr key={customer.id}>
-              <td>{customer.id}</td>
-              <td>{customer.customer_name}</td>
-              <td>{customer.dob}</td>
-              <td>{customer.email}</td>
-              <td>{customer.phone}</td>
-              <td>{customer.location}</td>
-              <td>
-                <CrudActions
-                  id={customer.id}
-                  endpoint="customers"
-                  refreshData={list.reload}
-                  deleteMessage={`Delete "${customer.customer_name}"? All products linked to this customer will also be deleted. This cannot be undone.`}
-                  onEdit={() => {
-                    setSelectedCustomer(customer);
-                    setShowModal(true);
-                  }}
-                />
-              </td>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              {COLUMNS.map((column) => (
+                <SortableHeader
+                  key={column.key}
+                  column={column.key}
+                  sort={list.sort}
+                  order={list.order}
+                  onSort={list.toggleSort}
+                >
+                  {column.label}
+                </SortableHeader>
+              ))}
+              <th className={styles.actionsCell}>
+                <span className="visually-hidden">Actions</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {list.items.map((customer) => (
+              <tr key={customer.id}>
+                <td className={styles.idCell}>{customer.id}</td>
+                <td className={styles.primaryCell}>{customer.customer_name}</td>
+                <td className={styles.mutedCell}>{customer.email}</td>
+                <td className={styles.mutedCell}>{customer.phone}</td>
+                <td>{customer.location}</td>
+                <td className={styles.mutedCell}>{customer.dob}</td>
+                <td className={styles.actionsCell}>
+                  <CrudActions
+                    id={customer.id}
+                    endpoint="customers"
+                    itemLabel={customer.customer_name}
+                    refreshData={list.reload}
+                    deleteMessage={`Delete "${customer.customer_name}"? All products linked to this customer will also be deleted. This cannot be undone.`}
+                    onEdit={() => {
+                      setSelectedCustomer(customer);
+                      setShowModal(true);
+                    }}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   };
 
   return (
     <MainLayout>
       <div className={styles.container}>
-        <div className={styles.header}>
+        <header className={styles.header}>
           <div>
             <h1 className={styles.title}>Customers</h1>
-            <p className={styles.subtitle}>Manage customer information</p>
+            <p className={styles.subtitle}>Contact details for everyone you hold stock for.</p>
           </div>
 
           <button
+            type="button"
             className={styles.addButton}
             onClick={() => {
               setSelectedCustomer(null);
               setShowModal(true);
             }}
           >
-            + Add Customer
+            <MdAdd aria-hidden="true" />
+            Add customer
           </button>
-        </div>
+        </header>
 
         <div className={styles.voiceHint}>
-          <div>
-            <div className={styles.voiceHintTitle}>Voice control available</div>
-            <p className={styles.voiceHintText}>
-              Speak commands like "Create customer Raj born on 2005-03-09" or "Update customer Raj location to Chennai" in the AI Assistant.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className={styles.voiceHintButton}
-            onClick={() => navigate("/assistant")}
-          >
-            Open Voice Assistant
+          <MdOutlineKeyboardVoice className={styles.voiceHintIcon} aria-hidden="true" />
+          <p className={styles.voiceHintText}>
+            <strong>Manage customers by voice.</strong> Try "Update customer Raj location to Chennai".
+          </p>
+          <button type="button" className={styles.voiceHintButton} onClick={() => navigate("/assistant")}>
+            Open assistant
           </button>
         </div>
 
@@ -134,7 +138,7 @@ const CustomersPage = () => {
             onPageSizeChange={list.setPageSize}
           />
           {renderBody()}
-          {!list.loading && !list.error && (
+          {!list.loading && !list.error && list.items.length > 0 && (
             <Pagination
               page={list.page}
               pageSize={list.pageSize}

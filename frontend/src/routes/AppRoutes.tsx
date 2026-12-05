@@ -9,6 +9,7 @@ import DashboardPage from "../pages/DashboardPage/DashboardPage";
 import ProductsPage from "../pages/ProductsPage/ProductsPage";
 import CustomersPage from "../pages/CustomersPage/CustomersPage";
 import AIAssistantPage from "../pages/AIAssistantPage/AIAssistantPage";
+import ProfilePage from "../pages/ProfilePage/ProfilePage";
 import ProtectedRoute from "./ProtectedRoute";
 import { useAuth } from "../context/AuthContext";
 
@@ -36,6 +37,7 @@ export default function AppRoutes() {
       <Route path="/customers" element={<ProtectedRoute><CustomersPage /></ProtectedRoute>} />
       <Route path="/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
       <Route path="/assistant" element={<ProtectedRoute><AIAssistantPage /></ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
       {/* Unknown URLs go to the dashboard (or sign-in if not logged in) instead of looking like a logout. */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

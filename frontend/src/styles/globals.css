@@ -1,8 +1,17 @@
 * {
   margin: 0;
   padding: 0;
-
   box-sizing: border-box;
+}
+
+/* Scrollbars stay hidden until the element is scrolled; useScrollbarReveal adds .is-scrolling. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.is-scrolling {
+  scrollbar-color: var(--color-border-dark) transparent;
 }
 
 *:focus-visible {
@@ -11,8 +20,8 @@
 }
 
 *::selection {
-  background: var(--color-primary);
-  color: white;
+  background: var(--color-primary-soft);
+  color: var(--color-text-primary);
 }
 
 html,
@@ -22,46 +31,60 @@ body,
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
   background: var(--color-background);
   color: var(--color-text-primary);
-  line-height: 1.6;
-  transition: background-color 0.3s, color 0.3s;
-}
-
-[data-theme="light"] body,
-body {
-  background:
-    radial-gradient(
-      circle at top right,
-      rgba(37, 99, 235, 0.16),
-      transparent 25%
-    ),
-    radial-gradient(
-      circle at bottom left,
-      rgba(16, 185, 129, 0.14),
-      transparent 22%
-    ),
-    var(--color-background);
-}
-
-[data-theme="dark"] body {
-  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100vh;
-
   width: 100%;
 }
 
 a {
   color: inherit;
-
   text-decoration: none;
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

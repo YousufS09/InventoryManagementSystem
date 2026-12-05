@@ -1,306 +1,72 @@
-import { useState, useEffect } from "react";
-import {
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
-
-import styles from "./Sidebar.module.css";
-import { useAuth } from "../../../context/AuthContext";
-import { useTheme } from "../../../context/ThemeContext";
-
+import { NavLink } from "react-router-dom";
 import {
   MdDashboard,
-  MdPeople,
-  MdLogout,
-  MdChevronLeft,
-  MdChevronRight,
-  MdSmartToy,
-  MdMenu,
-  MdClose,
+  MdPeopleOutline,
+  MdOutlineSmartToy,
+  MdKeyboardDoubleArrowLeft,
+  MdKeyboardDoubleArrowRight,
 } from "react-icons/md";
-
-import { MdLightMode, MdDarkMode } from "react-icons/md";
 import { HiOutlineCube } from "react-icons/hi";
 
-const Sidebar = () => {
-  const [collapsed, setCollapsed] =
-    useState(false);
+import styles from "./Sidebar.module.css";
 
-  const [mobileOpen, setMobileOpen] =
-    useState(false);
+type Props = {
+  collapsed: boolean;
+  mobileOpen: boolean;
+  onToggleCollapsed: () => void;
+  onCloseMobile: () => void;
+};
 
-  const [isMobile, setIsMobile] =
-    useState(window.innerWidth <= 768);
+const menuItems = [
+  { icon: <MdDashboard />, label: "Dashboard", path: "/dashboard" },
+  { icon: <HiOutlineCube />, label: "Products", path: "/products" },
+  { icon: <MdPeopleOutline />, label: "Customers", path: "/customers" },
+  { icon: <MdOutlineSmartToy />, label: "AI Assistant", path: "/assistant" },
+];
 
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(
-        window.innerWidth <= 768
-      );
-    };
-
-    window.addEventListener(
-      "resize",
-      handleResize
-    );
-
-    return () =>
-      window.removeEventListener(
-        "resize",
-        handleResize
-      );
-  }, []);
-
-  const menuItems = [
-    {
-      icon: <MdDashboard />,
-      label: "Dashboard",
-      path: "/dashboard",
-    },
-    {
-      icon: <HiOutlineCube />,
-      label: "Products",
-      path: "/products",
-    },
-    {
-      icon: <MdPeople />,
-      label: "Customers",
-      path: "/customers",
-    },
-    {
-      icon: <MdSmartToy />,
-      label: "AI Assistant",
-      path: "/assistant",
-    },
-  ];
-
-  const { logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
-
-  const handleLogout = async () => {
-    await logout();
-
-    navigate("/signin", {
-      replace: true,
-    });
-  };
-
+const Sidebar = ({ collapsed, mobileOpen, onToggleCollapsed, onCloseMobile }: Props) => {
   return (
     <>
-      {/* MOBILE HAMBURGER */}
-
-      {isMobile && (
-        <button
-          className={styles.hamburgerBtn}
-          onClick={() =>
-            setMobileOpen(
-              !mobileOpen
-            )
-          }
-        >
-          {mobileOpen ? (
-            <MdClose />
-          ) : (
-            <MdMenu />
-          )}
-        </button>
-      )}
-
-      {/* OVERLAY */}
-
-      {mobileOpen && (
-        <div
-          className={styles.overlay}
-          onClick={() =>
-            setMobileOpen(false)
-          }
-        />
-      )}
+      {mobileOpen && <div className={styles.overlay} onClick={onCloseMobile} aria-hidden="true" />}
 
       <aside
-        className={`
-          ${styles.sidebar}
-          ${
-            collapsed
-              ? styles.collapsed
-              : ""
-          }
-          ${
-            mobileOpen
-              ? styles.mobileOpen
-              : ""
-          }
-        `}
+        className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""} ${mobileOpen ? styles.mobileOpen : ""}`}
+        aria-label="Main navigation"
       >
-        {/* DESKTOP COLLAPSE BUTTON */}
-
-        {!isMobile && (
-          <button
-            className={`${styles.toggleBtn}
-              ${
-                collapsed
-                  ? styles.toggleBtnCollapsed
-                  : ""
-              }`}
-            onClick={() =>
-              setCollapsed(
-                !collapsed
-              )
-            }
-          >
-            {collapsed ? (
-              <MdChevronRight />
-            ) : (
-              <MdChevronLeft />
-            )}
-          </button>
-        )}
-
-        {/* MENU */}
+        <div className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">
+            <HiOutlineCube />
+          </span>
+          {!collapsed && <span className={styles.brandName}>Inventory</span>}
+        </div>
 
         <nav className={styles.menu}>
-          {menuItems.map(
-            (item) => (
-              <div
-                key={item.label}
-                className={`${styles.menuItem}
-                  ${
-                    location.pathname ===
-                    item.path
-                      ? styles.activeMenuItem
-                      : ""
-                  }`}
-                onClick={() => {
-                  navigate(
-                    item.path
-                  );
-
-                  if (
-                    isMobile
-                  ) {
-                    setMobileOpen(
-                      false
-                    );
-                  }
-                }}
-              >
-                <span
-                  className={
-                    styles.icon
-                  }
-                >
-                  {item.icon}
-                </span>
-
-                {!collapsed && (
-                  <span
-                    className={
-                      styles.menuLabel
-                    }
-                  >
-                    {item.label}
-                  </span>
-                )}
-              </div>
-            )
-          )}
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              title={collapsed ? item.label : undefined}
+              onClick={onCloseMobile}
+              className={({ isActive }) => `${styles.menuItem} ${isActive ? styles.active : ""}`}
+            >
+              <span className={styles.icon} aria-hidden="true">
+                {item.icon}
+              </span>
+              {!collapsed && <span className={styles.menuLabel}>{item.label}</span>}
+            </NavLink>
+          ))}
         </nav>
 
-        {/* LOGOUT */}
-
-        <div
-          className={
-            styles.bottomSection
-          }
+        <button
+          type="button"
+          className={styles.collapseBtn}
+          onClick={onToggleCollapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          <button
-            className={`${styles.themeBtn}
-              ${
-                !collapsed
-                  ? styles.themeBtnExpanded
-                  : ""
-              }`}
-            onClick={toggleTheme}
-            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-          >
-            {theme === "light" ? (
-              <>
-                {!collapsed && (
-                  <span className={styles.themeLabel}>
-                    Dark Mode
-                  </span>
-                )}
-                <MdDarkMode
-                  className={
-                    styles.themeIcon
-                  }
-                />
-              </>
-            ) : (
-              <>
-                {!collapsed && (
-                  <span className={styles.themeLabel}>
-                    Light Mode
-                  </span>
-                )}
-                <MdLightMode
-                  className={
-                    styles.themeIcon
-                  }
-                />
-              </>
-            )}
-          </button>
-
-          <button
-            className={`${styles.logoutBtn}
-              ${
-                !collapsed
-                  ? styles.logoutExpanded
-                  : ""
-              }`}
-            onClick={
-              handleLogout
-            }
-          >
-            {collapsed ? (
-              <MdLogout
-                className={
-                  styles.logoutIcon
-                }
-              />
-            ) : (
-              <>
-                <div>
-                  <div
-                    className={
-                      styles.logoutTitle
-                    }
-                  >
-                    Logout
-                  </div>
-
-                  <div
-                    className={
-                      styles.logoutSubtitle
-                    }
-                  >
-                    Securely sign out
-                  </div>
-                </div>
-
-                <MdLogout
-                  className={
-                    styles.logoutExpandedIcon
-                  }
-                />
-              </>
-            )}
-          </button>
-        </div>
+          {collapsed ? <MdKeyboardDoubleArrowRight /> : <MdKeyboardDoubleArrowLeft />}
+          {!collapsed && <span>Collapse</span>}
+        </button>
       </aside>
     </>
   );

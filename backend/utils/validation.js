@@ -89,16 +89,32 @@ const productUpdateSchema = productSchema.partial().refine(
   "Provide at least one field to update."
 );
 
+const passwordSchema = (label = "Password") =>
+  z
+    .string({ error: `${label} is required.` })
+    .min(8, `${label} must be at least 8 characters.`)
+    .max(72, `${label} must be at most 72 characters.`)
+    .regex(/[A-Za-z]/, `${label} must contain a letter.`)
+    .regex(/[0-9]/, `${label} must contain a number.`);
+
 const signupSchema = z.object({
   username: trimmed("Username", 100),
   email: emailSchema,
-  password: z
-    .string({ error: "Password is required." })
-    .min(8, "Password must be at least 8 characters.")
-    .max(72, "Password must be at most 72 characters.")
-    .regex(/[A-Za-z]/, "Password must contain a letter.")
-    .regex(/[0-9]/, "Password must contain a number."),
+  password: passwordSchema(),
 });
+
+const updateProfileSchema = z.object({
+  username: trimmed("Username", 100),
+});
+
+const changePasswordSchema = z
+  .object({
+    currentPassword: z.string({ error: "Current password is required." }).min(1, "Current password is required."),
+    newPassword: passwordSchema("New password"),
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "New password must be different from the current password.",
+  });
 
 const signinSchema = z.object({
   email: z.string({ error: "Email is required." }).trim().toLowerCase().min(1, "Email is required."),
@@ -136,6 +152,8 @@ module.exports = {
   productUpdateSchema,
   signupSchema,
   signinSchema,
+  updateProfileSchema,
+  changePasswordSchema,
   idParamSchema,
   listQuerySchema,
   // Field-level schemas, reused by the AI assistant to check one answer at a time.

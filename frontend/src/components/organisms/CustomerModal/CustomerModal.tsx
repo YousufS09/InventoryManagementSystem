@@ -2,7 +2,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
 
-import styles from "./CustomerModal.module.css";
+import Modal from "../../molecules/Modal/Modal";
+import styles from "../../molecules/Modal/Modal.module.css";
 import { apiRequest, getErrorMessage } from "../../../services/api";
 import { customerFormSchema, type CustomerFormValues } from "../../../validation/schemas";
 
@@ -46,12 +47,12 @@ const CustomerModal = ({ customer, onClose, onSaved }: CustomerModalProps) => {
         body: values,
       });
 
-      toast.success(isEditMode ? "Customer updated successfully" : "Customer added successfully");
+      toast.success(isEditMode ? "Customer saved" : "Customer added");
       onSaved();
       onClose();
     } catch (error) {
       toast.error(
-        getErrorMessage(error, isEditMode ? "Failed to update customer" : "Failed to add customer")
+        getErrorMessage(error, isEditMode ? "Could not save the customer." : "Could not add the customer.")
       );
     }
   };
@@ -60,15 +61,20 @@ const CustomerModal = ({ customer, onClose, onSaved }: CustomerModalProps) => {
     name: keyof CustomerFormValues,
     label: string,
     type: string,
-    placeholder?: string
+    placeholder?: string,
+    autoFocus?: boolean
   ) => (
-    <div className={styles.formGroup}>
-      <label htmlFor={`customer-${name}`}>{label}</label>
+    <div className={styles.field}>
+      <label htmlFor={`customer-${name}`} className={styles.label}>
+        {label}
+      </label>
       <input
         id={`customer-${name}`}
         type={type}
         placeholder={placeholder}
+        className={styles.control}
         aria-invalid={Boolean(errors[name])}
+        autoFocus={autoFocus}
         {...register(name)}
       />
       {errors[name] && <p className={styles.error}>{errors[name]?.message}</p>}
@@ -76,27 +82,34 @@ const CustomerModal = ({ customer, onClose, onSaved }: CustomerModalProps) => {
   );
 
   return (
-    <div className={styles.overlay}>
-      <form className={styles.modal} onSubmit={handleSubmit(onSubmit)} noValidate>
-        <h2>{isEditMode ? "Edit Customer" : "Add Customer"}</h2>
+    <Modal
+      title={isEditMode ? "Edit customer" : "Add customer"}
+      description={isEditMode ? "Update this customer's details." : "Add someone you hold stock for."}
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div className={styles.body}>
+          {field("customerName", "Full name", "text", "e.g. Ravi Kumar", true)}
+          <div className={styles.row}>
+            {field("email", "Email", "email", "name@example.com")}
+            {field("phone", "Phone", "tel", "+91 98765 43210")}
+          </div>
+          <div className={styles.row}>
+            {field("location", "Location", "text", "e.g. Chennai")}
+            {field("dob", "Date of birth", "date")}
+          </div>
+        </div>
 
-        {field("customerName", "Customer Name", "text", "Enter customer name")}
-        {field("dob", "Date of Birth", "date")}
-        {field("email", "Email", "email", "Enter email")}
-        {field("phone", "Phone Number", "tel", "Enter phone number")}
-        {field("location", "Location", "text", "Enter location")}
-
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>
+        <div className={styles.footer}>
+          <button type="button" className={`${styles.button} ${styles.secondary}`} onClick={onClose}>
             Cancel
           </button>
-
-          <button type="submit" className={styles.saveBtn} disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : isEditMode ? "Update Customer" : "Save Customer"}
+          <button type="submit" className={`${styles.button} ${styles.primary}`} disabled={isSubmitting}>
+            {isSubmitting ? "Saving..." : isEditMode ? "Save changes" : "Add customer"}
           </button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 };
 

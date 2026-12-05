@@ -14,6 +14,7 @@ export type User = {
   id: number;
   username: string;
   email: string;
+  createdAt?: string;
 };
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
